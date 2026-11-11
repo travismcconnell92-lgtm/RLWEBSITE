@@ -3451,3 +3451,14 @@ footer .back-to-top { display: none; }
     text-align: start;
   }
 }
+
+/* Consent fine print under every form submit button (2026-11-11) */
+form p.form-consent { font-size: 11px; line-height: 1.5; font-weight: 400; letter-spacing: 0; text-transform: none; text-align: center; color: inherit; opacity: 0.7; margin: 12px 0 0; max-width: none; }
+form p.form-consent a { color: inherit; text-decoration: underline; }
+
+/* Center the reCAPTCHA box to match the full-width fields and button (2026-11-11) */
+form .g-recaptcha { container-type: inline-size; }
+form .g-recaptcha { margin: 0 0 18px !important; }
+form textarea { vertical-align: top; }
+form .g-recaptcha > div { margin-left: auto; margin-right: auto; }
+@container (max-width: 303px) { form .g-recaptcha > div { zoom: 0.8; } }
