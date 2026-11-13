@@ -226,7 +226,7 @@ footer { background: #07192c; padding: 56px 48px 28px; }
   nav { display: none; }
   .hamburger { display: flex; }
   header { padding: 0 24px; }
-  .hero { min-height: calc(100dvh - 68px); align-items: center; }
+  .hero { min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); align-items: center; }
   .mobile-consult-bar { display: flex !important; }
   .trust-bar { padding: 14px 0; }
   .trust-track { flex-wrap: nowrap; justify-content: flex-start; width: max-content; gap: 0; animation: trustScroll 22s linear infinite; }

@@ -163,12 +163,12 @@
       v.setAttribute('playsinline', '');
       v.setAttribute('webkit-playsinline', '');
 
-      var s = document.createElement('source');
-      s.src = base + '.mp4';
-      s.type = 'video/mp4';
-      v.appendChild(s);
+      /* Set the file on the element itself rather than appending a <source>.
+         iPhone Safari sometimes stalls on a <source> added after the page has
+         parsed and never recovers on a first visit, while a refresh, with the
+         file already cached, plays. Setting src starts the load on its own. */
       v.preload = 'auto';
-      v.load();
+      v.src = base + '.mp4';
 
       /* One refused play() used to be the end of it, and the poster stayed up
          for good. A phone refuses autoplay at first load for several ordinary
@@ -182,6 +182,17 @@
       }
 
       kick();
+
+      /* Watchdog. If the video is still sitting on its poster a few seconds in,
+         reload it once and try again. This does automatically what a refresh
+         was doing by hand on a phone's first visit. */
+      setTimeout(function () {
+        if (v.paused && !v.dataset.rlRetried) {
+          v.dataset.rlRetried = '1';
+          v.load();
+          kick();
+        }
+      }, 3500);
       ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'stalled', 'suspend'].forEach(function (ev) {
         v.addEventListener(ev, kick);
       });
@@ -220,7 +231,7 @@
 
       /* If the file itself fails to load, try the request once more. */
       var retried = false;
-      s.addEventListener('error', function () {
+      v.addEventListener('error', function () {
         if (retried) return;
         retried = true;
         setTimeout(function () { v.load(); kick(); }, 800);
