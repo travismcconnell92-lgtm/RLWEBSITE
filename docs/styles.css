@@ -3462,3 +3462,26 @@ form .g-recaptcha { margin: 0 0 18px !important; }
 form textarea { vertical-align: top; }
 form .g-recaptcha > div { margin-left: auto; margin-right: auto; }
 @container (max-width: 303px) { form .g-recaptcha > div { zoom: 0.8; } }
+
+/* Home hero tagline and service list: never justified or hyphenated (2026-11-13) */
+.page-home .hero-tagline,
+.page-home .hero-services li { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+@media (max-width: 960px) {
+  .page-home .hero-tagline { font-size: 14px; letter-spacing: 1px; line-height: 1.5; }
+}
+
+/* Phone form sheet: drop the gray inner box that sat flush against the fields (2026-11-13) */
+.mobile-form-panel .form-box { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+
+/* Phones: no justified text anywhere. At this width it stretches word gaps into rivers
+   and hyphenates mid-word. Centered intros stay centered, just not justified. (2026-11-13) */
+@media (max-width: 600px) {
+  :is(p, li):not(:is(footer, header, nav, form, aside, button, a) *) { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+  .pullquote-text,
+  .mob-atty-section .mob-atty-bio,
+  .art-hero .art-hero-sub,
+  .areas-hero .areas-hero-sub,
+  .section-sub.centered { text-align: center; text-align-last: auto; hyphens: manual; -webkit-hyphens: manual; }
+  .page-about .pullquote-inner { padding-top: 48px; }
+  .page-about .pullquote-inner::before { top: -24px; left: 50%; transform: translateX(-50%); }
+}
