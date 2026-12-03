@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Form test | Ready Legal</title>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<style>
+  :root { --navy: #14213d; --orange: #ff802f; --gray: #e4e8f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f6f8; color: var(--navy); }
+  main { max-width: 480px; margin: 48px auto; padding: 32px 24px; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(20,33,61,.08); }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .note { font-size: 13px; color: #5b6475; margin: 0 0 24px; }
+  label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 6px; }
+  input, textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid var(--gray); border-radius: 10px; margin: 0 0 18px; }
+  textarea { vertical-align: top; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .g-recaptcha { display: flex; justify-content: center; margin: 0 0 18px; }
+  button { width: 100%; font: inherit; font-weight: 700; font-size: 16px; padding: 14px; border: 0; border-radius: 999px; background: var(--orange); color: var(--navy); cursor: pointer; }
+  button[disabled] { opacity: .6; cursor: default; }
+  .status { margin: 16px 0 0; font-size: 14px; text-align: center; min-height: 1.4em; }
+  .status.good { color: #1d7a3a; } .status.bad { color: #b3261e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Form test</h1>
+  <p class="note">Test page for the new in-house form. Not linked from the site.</p>
+  <form id="testForm" novalidate>
+    <input type="hidden" name="form" value="Form test">
+    <label for="name">Name</label>
+    <input id="name" name="name" autocomplete="name" required>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" type="tel" autocomplete="tel">
+    <label for="message">Briefly describe your legal matter</label>
+    <textarea id="message" name="message" rows="4" required></textarea>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+    <div class="g-recaptcha" data-sitekey="6LcdQwEuAAAAAIQub2Daijq-oQ2iKS2gto6fHK-f"></div>
+    <button type="submit">Send test</button>
+    <p class="status" role="status"></p>
+  </form>
+</main>
+<script>
+/* Paste the Google Apps Script web app address here once it is deployed. */
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzpsc6x_k6KQBLG7GnAiFFnXdNvJx5sNpzErg4rlZ-55ALPv7WG4tTitnzKAyezeDBYLw/exec';
+
+(function () {
+  var form = document.getElementById('testForm');
+  var btn = form.querySelector('button');
+  var out = form.querySelector('.status');
+  function say(msg, good) { out.textContent = msg; out.className = 'status ' + (good ? 'good' : 'bad'); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var missing = [].some.call(form.querySelectorAll('[required]'), function (el) { return !el.value.trim(); });
+    if (missing) { say('Please fill in your name, email, and a short description.', false); return; }
+    var data = new FormData(form);
+    data.append('page', location.href);
+    btn.disabled = true; say('Sending...', true);
+    fetch(ENDPOINT, { method: 'POST', body: new URLSearchParams(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error('not ok');
+        say('Received. Check the sheet and your inbox.', true);
+        form.reset(); if (window.grecaptcha) grecaptcha.reset();
+      })
+      .catch(function () { say('Something went wrong. Please call (407) 258-2002.', false); })
+      .then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

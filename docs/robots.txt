@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /conflict-check/
+Disallow: /form-test/
 
 Sitemap: https://readylegal.net/sitemap.xml
