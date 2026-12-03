@@ -308,10 +308,66 @@
     window.openMobileForm = function () { window.location.href = sitePrefix() + '#intake'; };
   }
 
+  /* ---- reCAPTCHA puzzle on phones ----------------------------------------
+     When Google decides a visitor must solve a picture puzzle, it adds a
+     400 x 580 box to the page and pins it next to the checkbox. On a phone
+     that box is taller than the screen, and the slide-up form panel locks
+     page scrolling, so most of the puzzle sat off screen and the form could
+     not be sent. Whenever the puzzle would not fit, centre it on the screen
+     and shrink it until it does. Taps still land correctly on a scaled box. */
+
+  function fitCaptcha() {
+    var SEL = 'iframe[src*="/recaptcha/api2/bframe"], iframe[src*="/recaptcha/enterprise/bframe"]';
+    function place(frame) {
+      var box = frame.parentElement, wrap = box && box.parentElement;
+      if (!box || !wrap) return;
+      var fitted = box.dataset.rlFitted === '1';
+      /* Puzzle closed: hand the box back to Google exactly as it was. */
+      if (getComputedStyle(wrap).visibility === 'hidden') {
+        if (fitted) {
+          ['position', 'top', 'left', 'transform', 'transform-origin', 'margin'].forEach(function (p) { box.style.removeProperty(p); });
+          box.style.position = box.dataset.rlPos || '';
+          box.style.top = box.dataset.rlTop || '';
+          box.style.left = box.dataset.rlLeft || '';
+          box.dataset.rlFitted = '';
+        }
+        return;
+      }
+      var w = frame.offsetWidth || 400, h = frame.offsetHeight || 580;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var r = frame.getBoundingClientRect();
+      var off = r.top < 0 || r.left < 0 || r.bottom > vh || r.right > vw;
+      /* On a computer, leave Google's placement alone unless it runs off screen. */
+      if (!fitted && !MOBILE.matches && !off) return;
+      if (!fitted) { box.dataset.rlPos = box.style.position; box.dataset.rlTop = box.style.top; box.dataset.rlLeft = box.style.left; box.dataset.rlFitted = '1'; }
+      var k = Math.min(1, (vw - 16) / w, (vh - 16) / h);
+      box.style.setProperty('position', 'fixed', 'important');
+      box.style.setProperty('top', '50%', 'important');
+      box.style.setProperty('left', '50%', 'important');
+      box.style.setProperty('margin', '0', 'important');
+      box.style.setProperty('transform-origin', 'center center', 'important');
+      box.style.setProperty('transform', 'translate(-50%, -50%) scale(' + k.toFixed(3) + ')', 'important');
+      box.querySelectorAll('.g-recaptcha-bubble-arrow').forEach(function (a) { a.style.display = 'none'; });
+    }
+    function watch(frame) {
+      if (frame.dataset.rlFit) return;
+      frame.dataset.rlFit = '1';
+      place(frame);
+      var wrap = frame.parentElement && frame.parentElement.parentElement;
+      if (wrap) new MutationObserver(function () { place(frame); }).observe(wrap, { attributes: true, attributeFilter: ['style'] });
+      if ('ResizeObserver' in window) new ResizeObserver(function () { place(frame); }).observe(frame);
+      window.addEventListener('resize', function () { place(frame); });
+    }
+    function scan() { document.querySelectorAll(SEL).forEach(watch); }
+    scan();
+    new MutationObserver(scan).observe(document.body, { childList: true });
+  }
+
   function init() {
     contactBar();
     hamburger();
     heroVideo();
+    fitCaptcha();
     padForBar();
     window.addEventListener('resize', padForBar);
     var cards = document.querySelectorAll('.rl-expand');
