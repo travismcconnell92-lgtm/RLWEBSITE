@@ -71,9 +71,8 @@
 <section class="section" id="form">
   <div class="form-layout">
 <div class="form-wrapper">
-    <form action="https://formspree.io/f/xaqpdgbj" method="POST">
+    <form method="POST" data-conflict-form="Eviction Conflict Check">
 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
-      <input type="hidden" name="_subject" value="Eviction Conflict Check Request | Ready Legal">
 
       <!-- ===== SECTION 1: PROPERTY OWNER ===== -->
       <div class="form-section-title"><svg class="rl-ico" data-icon="house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11 12 3.8 21 11M5.2 9.4V19a1.2 1.2 0 0 0 1.2 1.2h11.2a1.2 1.2 0 0 0 1.2-1.2V9.4M9.8 20.2v-5.4h4.4v5.4"/></svg> Property Owner Information</div>
@@ -533,7 +532,8 @@ to sign.</p>
 <section class="section">
   <p class="form-notice">Submitting this form does not create an
 attorney-client relationship. No relationship is formed unless and until a
-written engagement agreement has been executed by both you and the firm.
+written engagement agreement has been executed by both you and the firm
+and any applicable fee has been received.
 What you submit is used solely to conduct a conflict check and may not be
 treated as confidential or privileged until an engagement agreement is in
 place. The firm reserves the right to decline representation for any
@@ -590,8 +590,8 @@ litigation throughout Florida.</p>
 purposes only and does not constitute legal advice. Nothing here should
 be interpreted as an offer to provide legal services. No attorney-client
 relationship is formed until a written engagement agreement has been
-executed by both parties. Services are limited to matters involving the
-State of Florida.
+executed by both parties and any applicable fee has been received. Services
+are limited to matters involving the State of Florida.
  </p>
  <p class="footer-copy">© 2026 Ready Legal<span class="footer-legal-links"><a href="../terms/">Terms of Use</a><a href="../privacy/">Privacy Policy</a></span></p>
  </div>
@@ -644,7 +644,7 @@ State of Florida.
   }
 </script>
 
-<script src="../site.js?v=2bbf1f1b" defer></script>
+<script src="../site.js?v=53295aea" defer></script>
 <!-- REVIEW CAROUSEL SCRIPT -->
 <script>
 (function () {
@@ -711,7 +711,7 @@ State of Florida.
      that may be scrolled off screen. -->
 <script>
 (function () {
-  var form = document.querySelector('form[action*="formspree"]');
+  var form = document.querySelector('form[data-conflict-form]');
   if (!form) return;
   var btn = form.querySelector('button[type="submit"]');
   var label = btn ? btn.textContent : '';
@@ -768,6 +768,11 @@ State of Florida.
       }
     });
 
+    if (window.grecaptcha && form.querySelector('.g-recaptcha') && !data['g-recaptcha-response']) {
+      status('Please check the "I\'m not a robot" box, then submit again.', false);
+      return;
+    }
+
     if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
     status('Sending your request...', true);
 
@@ -776,16 +781,23 @@ State of Florida.
       status('That did not go through. Please call us at ' + PHONE + ' and we will take your information by phone.', false);
     }
 
-    fetch(form.action, {
-      method: 'POST',
-      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function (r) {
-      if (!r.ok) return failed();
-      if (btn) { btn.textContent = 'Sent'; btn.disabled = true; }
-      status('Received. We will review this and follow up shortly.', true);
-      form.reset();
-    }).catch(failed);
+    /* Sent to the firm's own Google Apps Script, which saves it to the
+       Conflict Checks tab of the website leads sheet and emails it. */
+    var body = new URLSearchParams();
+    Object.keys(data).forEach(function (k) { body.append(k, data[k]); });
+    body.set('form', form.getAttribute('data-conflict-form'));
+    body.set('page', location.href.split('#')[0]);
+    body.set('_order', [].map.call(form.elements, function (el) { return el.name; }).filter(Boolean).join(','));
+    fetch('https://script.google.com/macros/s/AKfycbzpsc6x_k6KQBLG7GnAiFFnXdNvJx5sNpzErg4rlZ-55ALPv7WG4tTitnzKAyezeDBYLw/exec', { method: 'POST', body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) return failed();
+        if (btn) { btn.textContent = 'Sent'; btn.disabled = true; }
+        status('Received. We will review this and follow up shortly.', true);
+        form.reset();
+        if (window.grecaptcha) { try { grecaptcha.reset(); } catch (err) {} }
+        if (typeof window.rlSuccessPopup === 'function') window.rlSuccessPopup();
+      }).catch(failed);
   });
 }());
 </script>

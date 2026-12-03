@@ -351,6 +351,8 @@
     wrap.querySelector('button').focus();
   }
 
+  window.rlSuccessPopup = successPopup;
+
   function leadForms() {
     var widgets = [].slice.call(document.querySelectorAll('.g-recaptcha'));
     document.querySelectorAll('form[data-form]').forEach(function (form) {
@@ -383,6 +385,7 @@
         var data = new URLSearchParams(new FormData(form));
         data.set('form', form.dataset.form);
         data.set('page', location.href.split('#')[0]);
+        data.set('_order', [].map.call(form.elements, function (el) { return el.name; }).filter(Boolean).join(','));
         if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
         say('');
         fetch(FORM_ENDPOINT, { method: 'POST', body: data })
