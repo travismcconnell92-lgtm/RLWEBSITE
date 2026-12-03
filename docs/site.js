@@ -378,7 +378,11 @@
         if (missing) { say('Please fill in the highlighted fields.', true); return; }
         var cap = form.querySelector('.g-recaptcha');
         var token = form.querySelector('[name="g-recaptcha-response"]');
-        if (cap && window.grecaptcha && token && !token.value) {
+        if (cap && !window.grecaptcha) {
+          say('The spam check did not load. Please refresh the page, or call us at (407) 258-2002.', true);
+          return;
+        }
+        if (cap && (!token || !token.value)) {
           say('Please check the "I\'m not a robot" box.', true);
           return;
         }
@@ -391,6 +395,12 @@
         fetch(FORM_ENDPOINT, { method: 'POST', body: data })
           .then(function (r) { return r.json(); })
           .then(function (j) {
+            if (j && j.reason === 'captcha') {
+              if (btn) { btn.disabled = false; btn.innerHTML = label; }
+              if (cap && window.grecaptcha) { try { grecaptcha.reset(widgets.indexOf(cap)); } catch (err) {} }
+              say('Please check the "I\'m not a robot" box again, then resend.', true);
+              return;
+            }
             if (!j || !j.ok) throw new Error('not ok');
             form.reset();
             if (cap && window.grecaptcha) { try { grecaptcha.reset(widgets.indexOf(cap)); } catch (err) {} }

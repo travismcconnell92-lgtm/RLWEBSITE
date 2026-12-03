@@ -420,7 +420,7 @@ are limited to matters involving the State of Florida.
  </div>
 </footer>
 
-<script src="../site.js?v=53295aea" defer></script>
+<script src="../site.js?v=02747e1e" defer></script>
 <!-- REVIEW CAROUSEL SCRIPT -->
 <script>
 (function () {
@@ -544,7 +544,11 @@ are limited to matters involving the State of Florida.
       }
     });
 
-    if (window.grecaptcha && form.querySelector('.g-recaptcha') && !data['g-recaptcha-response']) {
+    if (form.querySelector('.g-recaptcha') && !window.grecaptcha) {
+      status('The spam check did not load. Please refresh the page, or call us at ' + PHONE + '.', false);
+      return;
+    }
+    if (form.querySelector('.g-recaptcha') && !data['g-recaptcha-response']) {
       status('Please check the "I\'m not a robot" box, then submit again.', false);
       return;
     }
@@ -567,6 +571,12 @@ are limited to matters involving the State of Florida.
     fetch('https://script.google.com/macros/s/AKfycbzpsc6x_k6KQBLG7GnAiFFnXdNvJx5sNpzErg4rlZ-55ALPv7WG4tTitnzKAyezeDBYLw/exec', { method: 'POST', body: body })
       .then(function (r) { return r.json(); })
       .then(function (j) {
+        if (j && j.reason === 'captcha') {
+          if (btn) { btn.disabled = false; btn.textContent = label; }
+          if (window.grecaptcha) { try { grecaptcha.reset(); } catch (err) {} }
+          status('Please check the "I\'m not a robot" box again, then submit.', false);
+          return;
+        }
         if (!j || !j.ok) return failed();
         if (btn) { btn.textContent = 'Sent'; btn.disabled = true; }
         status('Received. We will review this and follow up shortly.', true);
