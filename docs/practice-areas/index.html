@@ -65,9 +65,8 @@
   <button class="mobile-form-panel-close" onclick="closeMobileForm()" aria-label="Close">✕</button>
   <div class="form-box" style="box-shadow:none;border:none;padding:0;">
     <h3>Request a Consultation</h3>
-    <form action="https://formspree.io/f/xgonadnj" method="POST" autocomplete="off" id="mobileForm">
+    <form action="https://script.google.com/macros/s/AKfycbzpsc6x_k6KQBLG7GnAiFFnXdNvJx5sNpzErg4rlZ-55ALPv7WG4tTitnzKAyezeDBYLw/exec" method="POST" data-form="Consultation" autocomplete="off" id="mobileForm">
 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
-      <input type="hidden" name="_subject" value="Consultation Request - Ready Legal">
       <label for="mob-name">Name</label>
       <input type="text" id="mob-name" name="name" placeholder="Jane Smith" required autocomplete="new-password">
       <label for="mob-email">Email</label>
@@ -300,9 +299,8 @@
     </div>
     <div class="form-box">
       <h3>Request a Consultation</h3>
-      <form action="https://formspree.io/f/xgonadnj" method="POST" autocomplete="off" id="desktopForm">
+      <form action="https://script.google.com/macros/s/AKfycbzpsc6x_k6KQBLG7GnAiFFnXdNvJx5sNpzErg4rlZ-55ALPv7WG4tTitnzKAyezeDBYLw/exec" method="POST" data-form="Consultation" autocomplete="off" id="desktopForm">
 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
-        <input type="hidden" name="_subject" value="Consultation Request - Ready Legal">
         <label for="d-name">Name</label>
         <input type="text" id="d-name" name="name" placeholder="Jane Smith" required autocomplete="new-password">
         <label for="d-email">Email</label>
@@ -439,37 +437,5 @@ function closeMobileForm() {
   window.scrollTo(0, _scrollY);
 }
 </script>
-<script>
-document.querySelectorAll('form[action*="formspree"]').forEach(function(form) {
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    var btn = form.querySelector('button[type="submit"]');
-    var data = {};
-    form.querySelectorAll('input, textarea, select').forEach(function(el) {
-      if (el.name) data[el.name] = el.value;
-    });
-    var required = form.querySelectorAll('[required]');
-    var missing = false;
-    required.forEach(function(el) {
-      if (!el.value.trim()) { missing = true; el.style.borderColor = '#e53e3e'; }
-      else el.style.borderColor = '';
-    });
-    if (missing) return;
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-    fetch(form.action, {
-      method: 'POST',
-      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function(r) {
-      if (r.ok) { btn.textContent = 'Sent ✓'; form.reset(); }
-      else { btn.disabled = false; btn.textContent = 'Get Help →'; alert('Something went wrong. Please call us at (407) 258-2002.'); }
-    }).catch(function() {
-      btn.disabled = false; btn.textContent = 'Get Help →';
-      alert('Something went wrong. Please call us at (407) 258-2002.');
-    });
-  });
-});
-</script>
-<script src="../site.js?v=941257d5" defer></script>
+ <script src="../site.js?v=2bbf1f1b" defer></script>
 </body></html>

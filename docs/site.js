@@ -308,6 +308,101 @@
     window.openMobileForm = function () { window.location.href = sitePrefix() + '#intake'; };
   }
 
+  /* ---- Lead forms --------------------------------------------------------
+     Every consultation form carries data-form="..." and is sent here to the
+     firm's own Google Apps Script, which saves it to the Ready Legal Website
+     Leads sheet and emails it. Nothing is filtered out on the way: the script
+     flags anything suspicious instead of discarding it. The thank-you or error
+     message appears under the button rather than in a pop-up. */
+
+  var FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzpsc6x_k6KQBLG7GnAiFFnXdNvJx5sNpzErg4rlZ-55ALPv7WG4tTitnzKAyezeDBYLw/exec';
+
+  /* Success pop-up shown after any form goes through. It also reminds the
+     visitor that sending a form does not make Ready Legal their lawyer. */
+  function successPopup() {
+    var old = document.getElementById('rl-success');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.id = 'rl-success';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-labelledby', 'rl-success-title');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(14,37,64,.55);';
+    wrap.innerHTML =
+      '<div style="background:#fff;color:#14213d;max-width:420px;width:100%;border-radius:16px;padding:28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;font-family:inherit;">' +
+        '<div aria-hidden="true" style="width:52px;height:52px;margin:0 auto 14px;border-radius:50%;background:#ff802f;color:#14213d;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;">✓</div>' +
+        '<h2 id="rl-success-title" style="margin:0 0 10px;font-size:24px;line-height:1.2;color:#14213d;">Success</h2>' +
+        '<p style="margin:0 0 12px;font-size:16px;line-height:1.5;text-align:center;hyphens:manual;-webkit-hyphens:manual;">We received your submission and will be in touch soon.</p>' +
+        '<p style="margin:0 0 20px;font-size:13px;line-height:1.5;color:#5b6475;text-align:center;hyphens:manual;-webkit-hyphens:manual;">Please keep in mind that submitting this form does not create an attorney-client relationship. That relationship begins only when a written engagement agreement has been signed and any applicable fee has been received.</p>' +
+        '<button type="button" style="width:100%;padding:13px;border:0;border-radius:999px;background:#ff802f;color:#14213d;font:inherit;font-weight:700;font-size:16px;cursor:pointer;">OK</button>' +
+      '</div>';
+    var last = document.activeElement;
+    function close() {
+      wrap.remove();
+      document.removeEventListener('keydown', onKey);
+      if (typeof window.closeMobileForm === 'function' && document.querySelector('.mobile-form-panel.open')) window.closeMobileForm();
+      if (last && last.focus) { try { last.focus(); } catch (err) {} }
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    wrap.querySelector('button').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(wrap);
+    wrap.querySelector('button').focus();
+  }
+
+  function leadForms() {
+    var widgets = [].slice.call(document.querySelectorAll('.g-recaptcha'));
+    document.querySelectorAll('form[data-form]').forEach(function (form) {
+      if (form.dataset.rlWired) return;
+      form.dataset.rlWired = '1';
+      var btn = form.querySelector('button[type="submit"]');
+      var label = btn ? btn.innerHTML : '';
+      var note = document.createElement('p');
+      note.className = 'rl-form-note';
+      note.setAttribute('role', 'status');
+      note.style.cssText = 'margin:12px 0 0;font-size:14px;line-height:1.5;text-align:center;';
+      if (btn) btn.insertAdjacentElement('afterend', note); else form.appendChild(note);
+      function say(msg, bad) { note.textContent = msg; note.style.color = bad ? '#b3261e' : ''; }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = false;
+        form.querySelectorAll('[required]').forEach(function (el) {
+          var empty = !String(el.value || '').trim();
+          el.style.borderColor = empty ? '#e53e3e' : '';
+          if (empty) missing = true;
+        });
+        if (missing) { say('Please fill in the highlighted fields.', true); return; }
+        var cap = form.querySelector('.g-recaptcha');
+        var token = form.querySelector('[name="g-recaptcha-response"]');
+        if (cap && window.grecaptcha && token && !token.value) {
+          say('Please check the "I\'m not a robot" box.', true);
+          return;
+        }
+        var data = new URLSearchParams(new FormData(form));
+        data.set('form', form.dataset.form);
+        data.set('page', location.href.split('#')[0]);
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+        say('');
+        fetch(FORM_ENDPOINT, { method: 'POST', body: data })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok) throw new Error('not ok');
+            form.reset();
+            if (cap && window.grecaptcha) { try { grecaptcha.reset(widgets.indexOf(cap)); } catch (err) {} }
+            if (btn) { btn.textContent = 'Sent ✓'; setTimeout(function () { btn.disabled = false; btn.innerHTML = label; }, 4000); }
+            say('');
+            successPopup();
+          })
+          .catch(function () {
+            if (btn) { btn.disabled = false; btn.innerHTML = label; }
+            say('Something went wrong sending the form. Please call us at (407) 258-2002.', true);
+          });
+      });
+    });
+  }
+
   /* ---- reCAPTCHA puzzle on phones ----------------------------------------
      When Google decides a visitor must solve a picture puzzle, it adds a
      400 x 580 box to the page and pins it next to the checkbox. On a phone
@@ -368,6 +463,7 @@
     hamburger();
     heroVideo();
     fitCaptcha();
+    leadForms();
     padForBar();
     window.addEventListener('resize', padForBar);
     var cards = document.querySelectorAll('.rl-expand');
