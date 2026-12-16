@@ -81,6 +81,12 @@
       <p class="field-note">Your name or the name of the owning entity (LLC, trust, etc.)</p>
       <input type="text" name="owner_name" placeholder="Jane Smith or Acme Properties LLC" required aria-label="Jane Smith or Acme Properties LLC" autocomplete="name">
 
+      <label>The Property Owner Is *</label>
+      <div class="radio-group">
+        <label><input type="radio" name="owner_type" value="Individual" required aria-label="Owner is an individual"> An individual</label>
+        <label><input type="radio" name="owner_type" value="Entity" aria-label="Owner is a company, trust, or other entity"> A company, trust, or other entity</label>
+      </div>
+
       <label>Property Owner's Mailing Address *</label>
       <input type="text" name="owner_address" placeholder="123 Main St, Orlando, FL 32801" required aria-label="123 Main St, Orlando, FL 32801" autocomplete="street-address">
 
@@ -113,9 +119,32 @@
       <!-- ===== SECTION 3: RENTAL PROPERTY ===== -->
       <div class="form-section-title"><svg class="rl-ico" data-icon="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2s7-6.3 7-11.2a7 7 0 1 0-14 0c0 4.9 7 11.2 7 11.2zM12 7.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2"/></svg> Rental Property</div>
 
-      <label>Address of the Rental Property *</label>
+      <label>Street Address of the Rental Property *</label>
       <p class="field-note">The property subject to the eviction</p>
-      <input type="text" name="property_address" placeholder="789 Tenant Lane, Orlando, FL 32804" required aria-label="789 Tenant Lane, Orlando, FL 32804" autocomplete="off">
+      <input type="text" name="property_address" placeholder="789 Tenant Lane" required aria-label="Street address of the rental property" autocomplete="off">
+
+      <label>Unit or Apartment Number</label>
+      <p class="field-note">Leave blank if there is none</p>
+      <input type="text" name="property_unit" placeholder="e.g., Apt 4B" aria-label="Unit or apartment number" autocomplete="off">
+
+      <label>City *</label>
+      <input type="text" name="property_city" placeholder="Orlando" required aria-label="City of the rental property" autocomplete="off">
+
+      <label>ZIP Code *</label>
+      <input type="text" name="property_zip" placeholder="32804" required inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" title="Enter a 5-digit ZIP code" aria-label="ZIP code of the rental property" autocomplete="off">
+
+      <label>County *</label>
+      <select name="property_county" required aria-label="County of the rental property">
+        <option value="" disabled selected>Select county...</option>
+        <option value="Orange">Orange</option>
+        <option value="Seminole">Seminole</option>
+        <option value="Osceola">Osceola</option>
+        <option value="Lake">Lake</option>
+        <option value="Volusia">Volusia</option>
+        <option value="Brevard">Brevard</option>
+        <option value="Polk">Polk</option>
+        <option value="Other Florida county">Other Florida county</option>
+      </select>
 
       <label>Property Type</label>
       <select name="property_type" aria-label="Property Type">
@@ -228,12 +257,22 @@
         <label>How Was the Notice Served?</label>
         <select name="notice_service_method" aria-label="Notice Service Method">
           <option value="" disabled selected>Select method...</option>
-          <option value="Hand-delivered to tenant">Hand-delivered directly to tenant</option>
-          <option value="Posted on door">Posted on the front door</option>
-          <option value="Certified mail">Certified mail</option>
-          <option value="Posted and mailed">Both posted on door and mailed</option>
-          <option value="Other">Other</option>
+          <option value="Hand delivery">Hand-delivered to the tenant</option>
+          <option value="Posting at Premises">Posted at the property</option>
+          <option value="U.S. Certified Mail">Mailed by U.S. Certified Mail</option>
+          <option value="Other or not sure">Other or not sure</option>
         </select>
+        <label>Have you accepted any rent from the tenant since the notice was served?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="rent_since_notice" value="No" onchange="toggle('rent-since-notice-section', false)" checked aria-label="No rent accepted since the notice"> No</label>
+          <label><input type="radio" name="rent_since_notice" value="Yes" onchange="toggle('rent-since-notice-section', true)" aria-label="Rent accepted since the notice"> Yes</label>
+        </div>
+        <div class="conditional" id="rent-since-notice-section">
+          <label>Amount Accepted ($)</label>
+          <input type="number" name="rent_since_notice_amount" placeholder="e.g., 500" min="0" step="0.01" aria-label="Amount accepted since the notice">
+          <label>Date Accepted</label>
+          <input type="date" name="rent_since_notice_date" aria-label="Date rent was accepted since the notice">
+        </div>
       </div>
 
       <!-- ===== SECTION 7: MILITARY STATUS ===== -->
@@ -276,6 +315,10 @@
       <label>What is the total amount currently owed under the lease? *</label>
       <p class="field-note">Include all past-due rent, late fees, and other charges if known</p>
       <input type="text" name="total_owed" placeholder="e.g., $3,200.00" required aria-label="e.g., $3,200.00">
+
+      <label>That total covers rent through what date?</label>
+      <p class="field-note">For example, the last day of the most recent unpaid month</p>
+      <input type="date" name="rent_through_date" aria-label="Date the total owed runs through">
 
       <!-- ===== SECTION 9: RELIEF SOUGHT ===== -->
       <div class="form-section-title"><svg class="rl-ico" data-icon="scales" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4.5v15M8.5 19.5h7M4 8h16M12 4.5 4 8M12 4.5 20 8M4 8 1.6 13.4a2.9 2.9 0 0 0 4.8 0zM20 8l2.4 5.4a2.9 2.9 0 0 1-4.8 0z"/></svg> Relief Sought</div>
@@ -644,7 +687,7 @@ are limited to matters involving the State of Florida.
   }
 </script>
 
-<script src="../site.js?v=02747e1e" defer></script>
+<script src="../site.js?v=f2b0747f" defer></script>
 <!-- REVIEW CAROUSEL SCRIPT -->
 <script>
 (function () {
@@ -701,7 +744,7 @@ are limited to matters involving the State of Florida.
 </script>
 
 <!-- FORM SUBMIT: iOS Safari does not always serialize autofilled fields on a
-     native POST, so an autofilled submission can reach Formspree empty or not
+     native POST, so an autofilled submission can arrive empty or not
      at all. Reading the values in JS and sending them as JSON avoids that.
      Two differences from the home page copy of this fix: this one respects
      which radio or checkbox is actually checked (that version overwrites each
@@ -758,6 +801,11 @@ are limited to matters involving the State of Florida.
     var data = {};
     form.querySelectorAll('input, textarea, select').forEach(function (el) {
       if (!el.name || el.disabled) return;
+      /* Skip follow-up questions that are hidden, so an answer typed before
+         the visitor changed their mind is not sent. */
+      for (var cond = el.closest('.conditional'); cond; cond = cond.parentElement.closest('.conditional')) {
+        if (!cond.classList.contains('show')) return;
+      }
       if (el.type === 'radio' || el.type === 'checkbox') {
         if (!el.checked) return;
         data[el.name] = (data[el.name] === undefined) ? el.value : data[el.name] + ', ' + el.value;
@@ -805,6 +853,9 @@ are limited to matters involving the State of Florida.
         if (btn) { btn.textContent = 'Sent'; btn.disabled = true; }
         status('Received. We will review this and follow up shortly.', true);
         form.reset();
+        /* Put the follow-up sections and tenant list back to their starting state. */
+        form.querySelectorAll('.tenant-block:not(#tenant-1)').forEach(function (t) { t.remove(); });
+        form.querySelectorAll('input[type="radio"]:checked').forEach(function (r) { if (typeof r.onchange === 'function') r.onchange(); });
         if (window.grecaptcha) { try { grecaptcha.reset(); } catch (err) {} }
         if (typeof window.rlSuccessPopup === 'function') window.rlSuccessPopup();
       }).catch(failed);
